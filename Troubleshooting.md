@@ -17,6 +17,51 @@ BBC iPlayer is only available from UK IP addresses.
 
 ---
 
+## Container exits at startup with `[VPN] Configuration file [/config/wireguard/wg0.conf] was not found! Exiting...`
+
+This means you set `VPN_ENABLED=true` but didn't tell the underlying hotio base image which WireGuard provider to use, so it gave up looking for a config file you never provided.
+
+The fix depends on which provider you want to use.
+
+### PIA (Private Internet Access)
+
+You do **not** supply your own `wg0.conf`. The hotio base image generates a fresh one from PIA's API on every container start, but only if you also set `VPN_PROVIDER=pia` and your PIA credentials. Add these to your container:
+
+```
+-e VPN_ENABLED=true
+-e VPN_PROVIDER=pia
+-e VPN_PIA_USER=p1234567        # PIA username (starts with 'p')
+-e VPN_PIA_PASS=your-password
+-e VPN_PIA_PREFERRED_REGION=uk  # optional but recommended
+```
+
+See [[VPN Configuration]] for the full PIA env var list, region options, and port forwarding.
+
+### Other providers (Mullvad, ProtonVPN, your own WireGuard endpoint)
+
+Drop a working `wg0.conf` into the `/config/wireguard/` directory of your config volume. The file must contain a complete `[Interface]` and `[Peer]` section with valid keys, addresses, and a UK endpoint.
+
+> **Do NOT create an empty `wg0.conf` with `touch` to "fix" the error.** The container will start successfully but the wg0 interface will come up with no peer configured, the in-container DNS resolver (unbound) will fail to forward queries, and you will see follow-up errors like `dial tcp: lookup open.live.bbc.co.uk on 127.0.0.1:53: server misbehaving`. The startup error is signalling that you need a real config or a provider, not a placeholder.
+
+### Verifying the fix
+
+A healthy first run with PIA should log this sequence before iplayer-arr itself starts:
+
+```
+[PIA] Fetching certificate...
+[PIA] Fetching regions data...
+[PIA] Picking random region [uk].
+[PIA] Found server [...].
+[PIA] Fetching WireGuard config...
+[PIA] WireGuard config written to [/config/wireguard/wg0.conf].
+[VPN] Performing internet connectivity tests, please wait...
+[VPN] [IPV4] Successfully connected.
+```
+
+If you see `[PIA] Something went wrong fetching WireGuard config!`, your username or password is wrong. If you see no `[PIA]` lines at all, `VPN_PROVIDER=pia` is still missing.
+
+---
+
 ## "ffmpeg not found"
 
 The official GHCR image ships with ffmpeg pre-installed. This error typically appears when running a custom-built image or a bare binary.
