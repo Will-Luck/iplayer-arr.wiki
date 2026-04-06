@@ -55,7 +55,7 @@ Your API key is available from the **Config** page or the **Setup Wizard**.
 4. Click **Test** to verify the connection
 5. Click **Save**
 
-![Download Client](images/03-setup-wizard-download-client.png)
+![Sonarr Setup](images/02-setup-wizard-sonarr.png)
 
 ---
 
