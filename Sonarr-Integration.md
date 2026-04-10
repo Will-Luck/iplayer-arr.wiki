@@ -17,6 +17,49 @@ Your API key is available from the **Config** page or the **Setup Wizard**.
 
 ---
 
+## Volume Setup (Read This First)
+
+iplayer-arr downloads files to `/downloads` **inside its own container**. Sonarr has to be able to see those exact same files at the exact same path inside **its** container, otherwise imports will fail with:
+
+> Import failed, path does not exist or is not accessible by Sonarr: /downloads/...
+
+The fix is to map both containers to the same host folder. Two common approaches:
+
+### Option A: Same container path, same host folder (simplest)
+
+```bash
+# iplayer-arr
+-v /mnt/media/downloads:/downloads
+
+# sonarr
+-v /mnt/media/downloads:/downloads
+```
+
+Both containers see the file at `/downloads/Show.Name.../` and Sonarr imports cleanly.
+
+### Option B: Different container path via DOWNLOAD_DIR
+
+If your Sonarr container already uses a different path (e.g. `/sonarr_dl`) and you'd rather not change it, set `DOWNLOAD_DIR` on iplayer-arr to match:
+
+```bash
+# iplayer-arr
+-e DOWNLOAD_DIR=/sonarr_dl
+-v /mnt/media/downloads:/sonarr_dl
+
+# sonarr
+-v /mnt/media/downloads:/sonarr_dl
+```
+
+iplayer-arr will write to (and tell Sonarr about) `/sonarr_dl` instead of `/downloads`.
+
+### Option C: Remote Path Mapping in Sonarr
+
+If you can't align the paths, Sonarr supports translating them at import time. Go to **Settings > Download Clients > Remote Path Mappings** and add a mapping from iplayer-arr's path to Sonarr's. This works but is the most fiddly option and is usually unnecessary.
+
+> **Key point:** Both containers must resolve the download path to the **same host folder**, and the Sonarr container's `PUID`/`PGID` must be able to read files written by iplayer-arr.
+
+---
+
 ## Adding as Indexer
 
 1. In Sonarr, go to **Settings > Indexers**

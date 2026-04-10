@@ -4,6 +4,25 @@ Common problems and their solutions.
 
 ---
 
+## Sonarr says "No files found are eligible for import" or "path does not exist"
+
+This is almost always a volume mount mismatch. iplayer-arr finished the download, but Sonarr is looking for the file at a path it can't see.
+
+1. **Confirm the file actually exists** on the host. SSH to the Docker host and check the folder iplayer-arr wrote to. If the `.mp4` is there, the download worked and the problem is purely how Sonarr sees the path.
+2. **Check both containers' bind mounts:**
+   ```bash
+   docker inspect iplayer-arr --format '{{json .HostConfig.Binds}}' | jq
+   docker inspect sonarr --format '{{json .HostConfig.Binds}}' | jq
+   ```
+   Both containers must map the **same host path** to a container path they each understand. Sonarr doesn't care what the container path is called, but it has to be able to reach the file.
+3. **Check permissions.** Sonarr's `PUID`/`PGID` must be able to read files written by iplayer-arr's `PUID`/`PGID`. Mismatched UIDs or a restrictive `UMASK` can block imports even when the path is correct.
+
+See [[Sonarr Integration#volume-setup-read-this-first]] for the three supported volume layouts (matching paths, `DOWNLOAD_DIR` override, or Sonarr Remote Path Mapping).
+
+> **Reference:** [Issue #25](https://github.com/Will-Luck/iplayer-arr/issues/25) was a typical instance of this. Both containers mounted the same host folder, but iplayer-arr exposed it as `/downloads` while Sonarr exposed it as `/sonarr_dl`, so Sonarr couldn't find the files at the path iplayer-arr reported.
+
+---
+
 ## "Geo-blocked" / "BBC iPlayer content unavailable"
 
 BBC iPlayer is only available from UK IP addresses.
