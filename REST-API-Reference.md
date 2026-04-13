@@ -303,7 +303,7 @@ Return all configuration key-value pairs.
 {
   "api_key":      "abc123...",
   "quality":      "720p",
-  "max_workers":  "10",
+  "max_workers":  "4",
   "download_dir": "/downloads",
   "auto_cleanup": "false"
 }
@@ -313,7 +313,7 @@ Return all configuration key-value pairs.
 |-----|---------|-----------|-------------|
 | `api_key` | -- | Yes (env var) | API authentication key |
 | `quality` | `"720p"` | No | Default download quality |
-| `max_workers` | `"10"` | No | Maximum concurrent download workers |
+| `max_workers` | `"4"` | No | Maximum concurrent download workers (reduced from 10 in v1.1.3 to avoid BBC rate limits) |
 | `download_dir` | `"/downloads"` | Yes (env var) | Output directory for downloads |
 | `auto_cleanup` | `"false"` | No | Automatically remove completed download folders |
 
@@ -652,7 +652,7 @@ When `q` is empty but `tvdbid` is provided, the handler resolves the show name f
 1. A stored series mapping (local cache), or
 2. Sonarr's Skyhook TVDB lookup service.
 
-Returns an RSS feed matching the Newznab specification.
+Returns an RSS feed matching the Newznab specification. Each `<item>` now includes a `tvdbid` attribute in the Newznab namespace, allowing Sonarr to match results without a separate lookup.
 
 ### GET /newznab/api?t=get
 

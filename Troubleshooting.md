@@ -112,7 +112,17 @@ The official GHCR image ships with ffmpeg pre-installed. This error typically ap
 1. Check the **Logs** page for error messages.
 2. Verify ffmpeg is available (see the **System** page).
 3. Check available disk space on the **System** page under the Storage section.
-4. BBC streams can temporarily fail. Downloads retry automatically, so a brief stall may resolve itself. If it persists, check the logs for repeated errors.
+4. BBC streams can temporarily fail. Downloads retry automatically with exponential backoff (v1.1.3+), so a brief stall may resolve itself. If it persists, check the logs for repeated errors.
+
+---
+
+## Truncated or corrupt downloads
+
+If a download file is present but shorter than expected, the download was interrupted mid-stream (network drop, BBC server timeout, or container restart).
+
+From v1.1.3 onwards, iplayer-arr rejects truncated downloads automatically by comparing the downloaded file size against the expected duration. A truncated file is removed and the download is retried with backoff. If you see `truncated download rejected` in the logs, this is working as intended - the retry will re-fetch the full file.
+
+On older versions, truncated files could be passed to Sonarr as complete. If Sonarr reports a file with unexpectedly low quality or short duration, delete the downloaded file and trigger a re-grab from Sonarr.
 
 ---
 

@@ -10,7 +10,7 @@ These environment variables are set when creating the container and control core
 |----------|---------|-------------|
 | `CONFIG_DIR` | `/config` | BoltDB and config storage directory |
 | `DOWNLOAD_DIR` | `/downloads` | Download output directory |
-| `PORT` | `8191` | HTTP server listen port |
+| `PORT` | `62001` | HTTP server listen port |
 
 The **API key** is auto-generated on first run. You can view it on the Config page in the web UI. This key is required when configuring Sonarr's indexer and download client connections.
 
