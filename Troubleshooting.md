@@ -36,6 +36,32 @@ BBC iPlayer is only available from UK IP addresses.
 
 ---
 
+## Container exits at startup with `[VPN] Not the right capabilities, add [--cap-add=NET_ADMIN] and remove [--privileged=true] if set!`
+
+The container was started without the Docker capabilities required by WireGuard. The `NET_ADMIN` capability is mandatory whenever `VPN_ENABLED=true` — without it, the hotio `init-wireguard` service cannot create the `wg0` interface and s6 aborts the container. You'll see it loop through `init-setup` → `init-wireguard: starting` → capability error → container stop, followed by Docker restarting it on the `unless-stopped` policy.
+
+Add these two flags to your `docker run`:
+
+```
+--cap-add=NET_ADMIN
+--sysctl net.ipv4.conf.all.src_valid_mark=1
+```
+
+Or the Compose equivalent:
+
+```yaml
+cap_add:
+  - NET_ADMIN
+sysctls:
+  - net.ipv4.conf.all.src_valid_mark=1
+```
+
+Also make sure you are **not** passing `--privileged=true`. The startup script explicitly refuses that combination — you want the narrow `NET_ADMIN` cap instead.
+
+Full rationale and the complete env var list are on the [[VPN Configuration]] page.
+
+---
+
 ## Container exits at startup with `[VPN] Configuration file [/config/wireguard/wg0.conf] was not found! Exiting...`
 
 This means you set `VPN_ENABLED=true` but didn't tell the underlying hotio base image which WireGuard provider to use, so it gave up looking for a config file you never provided.
