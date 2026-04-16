@@ -28,6 +28,17 @@ See [[Configuration Reference]] for the full list of environment variables.
 
 ---
 
+## Unraid
+
+Use the Community Applications XML template rather than the raw Docker CLI below.
+
+- Template repo: <https://github.com/Will-Luck/unraid-templates>
+- Direct template URL (paste into CA -> "Template URL"): `https://raw.githubusercontent.com/Will-Luck/unraid-templates/main/iplayer-arr.xml`
+
+The template wires up all of the config paths, VPN variables, and the `NET_ADMIN` + `net.ipv4.conf.all.src_valid_mark=1` flags that the container needs when `VPN_ENABLED=true`.
+
+---
+
 ## Docker CLI
 
 ### Basic (No VPN)
