@@ -648,11 +648,14 @@ TV-specific search. Supports TVDB lookups via the Skyhook service.
 | `season` | string | Season number filter |
 | `ep` | string | Episode number filter |
 
-When `q` is empty but `tvdbid` is provided, the handler resolves the show name from:
-1. A stored series mapping (local cache), or
-2. Sonarr's Skyhook TVDB lookup service.
+**Tvdbid resolution:**
 
-Returns an RSS feed matching the Newznab specification. Each `<item>` now includes a `tvdbid` attribute in the Newznab namespace, allowing Sonarr to match results without a separate lookup.
+- When `q` is empty but `tvdbid` is provided, the handler resolves the show name from:
+  1. A stored series mapping (local cache), or
+  2. Sonarr's Skyhook TVDB lookup service.
+- When `q` is provided but `tvdbid` is empty, the handler does a reverse lookup of the stored series mapping by name to recover a previously-resolved `tvdbid` (and the series year, if known). The request's own `tvdbid` parameter always wins when supplied; rehydration only runs when `tvdbid` is absent. This keeps the `<newznab:attr name="tvdbid">` echo firing on Sonarr's episode-level follow-up queries, which arrive with `q=ShowName` and no `tvdbid`.
+
+Returns an RSS feed matching the Newznab specification. Each `<item>` includes a `tvdbid` attribute in the Newznab namespace, allowing Sonarr to match results without a separate lookup.
 
 ### GET /newznab/api?t=get
 
