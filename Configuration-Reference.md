@@ -20,13 +20,14 @@ These settings are managed through the web UI Config page and stored in BoltDB. 
 
 | Setting | Default | Options | Description |
 |---------|---------|---------|-------------|
-| Default Quality | `720p` | `1080p`, `720p`, `540p`, `396p` | Preferred video quality for downloads |
+| Maximum Quality | `any` | `any`, `1080p`, `720p`, `540p`, `396p` | Caps the highest quality the indexer advertises to Sonarr. `any` (default) means no cap; named heights drop anything above them from the RSS feed so Sonarr's profile cannot request a higher quality than the BBC actually offers. |
 | Max Workers | `10` | `1`--`20` | Number of concurrent download workers |
 | Auto Cleanup | Off | On / Off | Removes folders with no `.mp4` files every 5 minutes |
 
 **Quality notes:**
-- `1080p` availability depends on the BBC stream. Many programmes are only available up to `720p`. The downloader picks the closest available stream when the requested quality is not offered.
-- When the requested quality is unavailable, the downloader picks the closest available stream.
+- `1080p` availability depends on the BBC stream. Many programmes are only available up to `720p`.
+- Setting Maximum Quality to a named height is a hard ceiling: Sonarr never sees an RSS item above that quality, so its quality profile can only pick from what is advertised.
+- Leaving Maximum Quality at `any` (default) means the indexer emits every available height per programme and Sonarr's own quality profile picks the winner.
 
 ## Container Variables (hotio base)
 

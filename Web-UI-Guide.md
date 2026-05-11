@@ -18,7 +18,7 @@ The setup wizard appears automatically on first launch or whenever the API key h
 
 ![Dashboard](images/04-dashboard.png)
 
-The dashboard is the landing page after setup is complete. A health strip across the top shows geo status, ffmpeg version, the last Sonarr request timestamp, and available disk space. Below that, the active downloads section displays real-time progress for each running download via server-sent events (SSE). A pause/resume button lets you halt all downloads globally. The history section at the bottom lists completed and failed downloads with filtering by status and time range, plus sortable columns.
+The dashboard is the landing page after setup is complete. A health strip across the top shows geo status, ffmpeg version, the last Sonarr request timestamp, and available disk space. Below that, the active downloads section displays real-time progress for each running download via server-sent events (SSE). Each active or queued row carries a red cross icon that cancels the download (gated by a confirmation dialog) and moves it straight to history. A pause/resume button lets you halt all downloads globally. The history section at the bottom lists completed and failed downloads with filtering by status and time range, plus sortable columns.
 
 ---
 
@@ -28,7 +28,7 @@ The dashboard is the landing page after setup is complete. A health strip across
 
 ![Downloads](images/05-downloads.png)
 
-Shows the contents of the download directory as a folder listing. Each entry displays the folder name, file count, and total size. Use this page to verify completed downloads before Sonarr imports them.
+Shows the contents of the download directory as a folder listing. Each entry displays the folder name, file count, and total size. Use this page to verify completed downloads before Sonarr imports them. While a download is running, `ffmpeg` writes into a hidden `incomplete/` staging subdirectory; the listing only shows the final location once the atomic move on completion has fired.
 
 ---
 
@@ -58,7 +58,7 @@ A real-time log viewer that streams new entries via SSE. Filter by log level (Al
 
 ![Config](images/08-config.png)
 
-Displays the API key with a copy-to-clipboard button for use in Sonarr configuration. Below that, editable settings include default quality, maximum concurrent download workers, download directory path, and auto-cleanup behaviour. The page also includes Sonarr setup instructions and a button to re-run the setup wizard at any time.
+Displays the API key with a copy-to-clipboard button for use in Sonarr configuration. Below that, editable settings include maximum quality (a ceiling on what the indexer advertises to Sonarr), maximum concurrent download workers, download directory path, and auto-cleanup behaviour. The page also includes Sonarr setup instructions and a button to re-run the setup wizard at any time.
 
 ---
 

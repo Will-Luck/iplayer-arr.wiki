@@ -218,6 +218,28 @@ Start a manual download.
 
 ---
 
+### DELETE /api/downloads/{id}
+
+Cancel an active or queued download. Cancels the worker context (so any
+running `ffmpeg` exits cleanly) and moves the row out of the downloads
+bucket into history. Idempotent: unknown IDs return 200 because the
+caller has no reliable way to distinguish "already finished" from
+"never existed".
+
+The dashboard's cancel button calls this route; Sonarr cancels through
+the SABnzbd `mode=queue&name=delete` compatibility path instead. Added
+in v1.4.0.
+
+**Response 200:**
+
+```json
+{
+  "cancelled": true
+}
+```
+
+---
+
 ### GET /api/history
 
 Paginated download history with optional filtering and sorting.
@@ -302,7 +324,7 @@ Return all configuration key-value pairs.
 ```json
 {
   "api_key":      "abc123...",
-  "quality":      "720p",
+  "quality":      "any",
   "max_workers":  "4",
   "download_dir": "/downloads",
   "auto_cleanup": "false"
@@ -312,7 +334,7 @@ Return all configuration key-value pairs.
 | Key | Default | Read-only | Description |
 |-----|---------|-----------|-------------|
 | `api_key` | -- | Yes (env var) | API authentication key |
-| `quality` | `"720p"` | No | Default download quality |
+| `quality` | `"any"` | No | Maximum quality the indexer advertises to Sonarr. `"any"` = no cap. Named heights (`"1080p"`, `"720p"`, `"540p"`, `"396p"`) drop higher qualities from the RSS feed. Added in v1.4.0; the v1.3.x default of `"720p"` was wired to the UI but never read by the indexer. |
 | `max_workers` | `"4"` | No | Maximum concurrent download workers (reduced from 10 in v1.1.3 to avoid BBC rate limits) |
 | `download_dir` | `"/downloads"` | Yes (env var) | Output directory for downloads |
 | `auto_cleanup` | `"false"` | No | Automatically remove completed download folders |
