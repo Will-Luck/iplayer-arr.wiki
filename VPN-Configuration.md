@@ -25,6 +25,7 @@ All VPN variables are handled by the hotio base image. iplayer-arr does not add 
 | `VPN_ENABLED` | `false` | Enable the WireGuard VPN tunnel. When `true`, the container creates a `wg0` interface and routes all traffic through it. |
 | `VPN_PROVIDER` | `generic` | VPN provider preset. Accepted values: `generic`, `pia`, `proton`. The `generic` provider reads a WireGuard config file from disk; `pia` and `proton` handle key exchange automatically. |
 | `VPN_LAN_NETWORK` | -- | Local network CIDR to exclude from the tunnel (e.g. `192.168.1.0/24`). Required so the web UI remains reachable from your LAN. Multiple subnets can be comma-separated. |
+| `VPN_NAMESERVERS` | `wg` | DNS resolvers for the container. The `wg` default copies the `DNS =` line from your `wg0.conf`, which is often a set of resolvers only reachable inside the tunnel and can break name resolution. Set to a public resolver (`1.1.1.1`, `8.8.8.8`) or `auto` if geo checks fail with DNS errors. |
 | `VPN_PIA_USER` | -- | PIA username (starts with `p`). Only used when `VPN_PROVIDER=pia`. |
 | `VPN_PIA_PASS` | -- | PIA password. Only used when `VPN_PROVIDER=pia`. |
 | `VPN_PIA_PREFERRED_REGION` | -- | PIA server region (e.g. `uk`). Only used when `VPN_PROVIDER=pia`. |
@@ -223,6 +224,10 @@ This displays the WireGuard interface status, including the endpoint, last hands
 **Downloads fail with "not available in your area"**
 - The VPN tunnel may be connected to a non-UK server. Check your exit IP with `docker exec iplayer-arr curl -s ifconfig.me`.
 - For PIA, set `VPN_PIA_PREFERRED_REGION=uk`. For generic configs, ensure the endpoint is a UK server.
+
+**Geo check or downloads fail with DNS errors while the tunnel is up**
+- Logs show `... on 127.0.0.1:53: server misbehaving` or `Could not resolve host`, even though `wg show` reports a handshake. The WireGuard `DNS =` resolvers are only reachable inside the tunnel, and the base image's `VPN_NAMESERVERS=wg` default uses them.
+- Set `VPN_NAMESERVERS=1.1.1.1` (or `8.8.8.8` / `auto`) and recreate the container. See [[Troubleshooting#geo-check-fails-while-the-vpn-tunnel-is-connected-dns]].
 
 **Tunnel drops intermittently**
 - Enable `VPN_HEALTHCHECK_ENABLED=true` so the container restarts when the tunnel fails, rather than silently falling back to your real IP.

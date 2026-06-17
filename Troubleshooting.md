@@ -34,6 +34,28 @@ BBC iPlayer is only available from UK IP addresses.
    - `docker logs <container>` should show the tunnel coming up without errors.
 4. After fixing the VPN connection, return to the **System** page and re-check geo status.
 
+### Geo check fails while the VPN tunnel is connected (DNS)
+
+If the tunnel shows a successful handshake but the geo check still fails, and the logs show name-resolution errors such as `lookup open.live.bbc.co.uk on 127.0.0.1:53: server misbehaving` (or `Could not resolve host`), the container cannot resolve hostnames. That is a DNS problem, not a geo problem, even though the geo indicator reports it as blocked.
+
+This is common with provider WireGuard configs. Many include a `DNS =` line pointing at resolvers that are only reachable inside the tunnel. The hotio base image's `VPN_NAMESERVERS=wg` default copies that `DNS =` line into the container's resolver, so lookups fail until the tunnel is actually carrying traffic.
+
+Fix: set `VPN_NAMESERVERS` to a public resolver and recreate the container:
+
+```
+-e VPN_NAMESERVERS=1.1.1.1
+```
+
+(`8.8.8.8` or `auto` also work.) Then return to the **System** page and re-check.
+
+To confirm it is DNS rather than a tunnel or geo fault, the network diagnostic prints the active resolver and per-host lookup results (swap in your API key from the **Config** page):
+
+```
+curl -s 'http://localhost:8191/api/diag/network?apikey=YOUR_API_KEY'
+```
+
+If the raw `1.1.1.1` TCP check passes but every hostname lookup fails, the cause is purely DNS.
+
 ---
 
 ## Container exits at startup with `[VPN] Not the right capabilities, add [--cap-add=NET_ADMIN] and remove [--privileged=true] if set!`
