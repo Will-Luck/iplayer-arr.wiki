@@ -29,10 +29,10 @@ The fix is to map both containers to the same host folder. Two common approaches
 
 ```bash
 # iplayer-arr
--v /mnt/media/downloads:/downloads
+-v /path/to/downloads:/downloads
 
 # sonarr
--v /mnt/media/downloads:/downloads
+-v /path/to/downloads:/downloads
 ```
 
 Both containers see the file at `/downloads/Show.Name.../` and Sonarr imports cleanly.
@@ -44,10 +44,10 @@ If your Sonarr container already uses a different path (e.g. `/sonarr_dl`) and y
 ```bash
 # iplayer-arr
 -e DOWNLOAD_DIR=/sonarr_dl
--v /mnt/media/downloads:/sonarr_dl
+-v /path/to/downloads:/sonarr_dl
 
 # sonarr
--v /mnt/media/downloads:/sonarr_dl
+-v /path/to/downloads:/sonarr_dl
 ```
 
 iplayer-arr will write to (and tell Sonarr about) `/sonarr_dl` instead of `/downloads`.
