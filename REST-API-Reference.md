@@ -13,16 +13,36 @@ Newznab responses are `application/xml`. SABnzbd responses are `application/json
 
 ## Authentication
 
-The API key is passed in one of two ways:
+The API key is passed in any of three ways:
 
 | Method | Format |
 |--------|--------|
 | Query parameter | `?apikey=<key>` |
 | HTTP header | `Authorization: Bearer <key>` |
+| HTTP header | `X-Api-Key: <key>` |
 
-The API key is auto-generated on first run and stored in the BoltDB database. It is visible on the Config page and in the `GET /api/config` response.
+**From v1.7.0 the REST API requires the key.** Every `/api/*` route rejects an
+unauthenticated request with `401`, apart from `GET /api/healthz`, which is an
+unauthenticated liveness probe for Docker health checks and monitoring. Earlier
+versions accepted any caller, which is the vulnerability fixed in v1.7.0.
 
-> **Note:** Authentication middleware exists but is **not currently enforced**. iplayer-arr is designed for LAN-only deployment behind a VPN or reverse proxy. The SABnzbd compatibility layer does enforce the API key for mutating operations (queue, history, addurl).
+### Where to find the key
+
+The key is generated on first run and written to `api_key` inside the config
+directory, with `0600` permissions:
+
+```bash
+docker exec <container> cat /config/api_key
+```
+
+You can also pin your own value with the `API_KEY` environment variable and
+restart the container. That is the supported way to rotate the key.
+
+> **The key is no longer returned by `GET /api/config`.** It used to be, and
+> because that endpoint was unauthenticated, anyone who could reach the port
+> could read the credential that protects the Newznab and SABnzbd surfaces.
+> The dashboard now stores the key in the browser's local storage, entered once
+> in the setup wizard.
 
 ---
 
@@ -323,17 +343,19 @@ Return all configuration key-value pairs.
 
 ```json
 {
-  "api_key":      "abc123...",
-  "quality":      "any",
-  "max_workers":  "4",
-  "download_dir": "/downloads",
-  "auto_cleanup": "false"
+  "quality":                   "any",
+  "max_workers":               "4",
+  "download_dir":              "/downloads",
+  "auto_cleanup":              "false",
+  "watchdog_timeout_seconds":  "60"
 }
 ```
 
+> `api_key` is deliberately absent from this response as of v1.7.0. Read it from
+> `/config/api_key` instead, or set it with the `API_KEY` environment variable.
+
 | Key | Default | Read-only | Description |
 |-----|---------|-----------|-------------|
-| `api_key` | -- | Yes (env var) | API authentication key |
 | `quality` | `"any"` | No | Maximum quality the indexer advertises to Sonarr. `"any"` = no cap. Named heights (`"1080p"`, `"720p"`, `"540p"`, `"396p"`) drop higher qualities from the RSS feed. Added in v1.4.0; the v1.3.x default of `"720p"` was wired to the UI but never read by the indexer. |
 | `max_workers` | `"4"` | No | Maximum concurrent download workers (reduced from 10 in v1.1.3 to avoid BBC rate limits) |
 | `download_dir` | `"/downloads"` | Yes (env var) | Output directory for downloads |
